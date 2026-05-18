@@ -1,10 +1,24 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Callable, cast
+from typing import TYPE_CHECKING, Callable, cast
 
-from openai import OpenAI
-from openai.types.chat import ChatCompletionMessageParam
+try:
+    from openai import OpenAI as OpenAIRuntime
+except ModuleNotFoundError:
+    OpenAIRuntime = None
+
+if TYPE_CHECKING:
+    from openai import OpenAI as OpenAIClient
+else:
+    OpenAIClient = object
+
+from typing import Any
+
+try:
+    from openai.types.chat import ChatCompletionMessageParam
+except ModuleNotFoundError:
+    ChatCompletionMessageParam = Any
 
 from .config import AppConfig
 from .message_history import Message
@@ -14,14 +28,16 @@ TokenCallback = Callable[[str], None]
 
 @dataclass(frozen=True)
 class LLMClient:
-    _client: OpenAI
+    _client: OpenAIClient
     model: str
     temperature: float
     stream: bool
 
     @classmethod
     def from_config(cls, config: AppConfig) -> 'LLMClient':
-        client = OpenAI(api_key=config.api_key, base_url=config.api_host)
+        if OpenAIRuntime is None:
+            raise RuntimeError('openai package is required to use LLMClient.')
+        client = OpenAIRuntime(api_key=config.api_key, base_url=config.api_host)
         return cls(client, config.model, config.temperature, config.stream)
 
     def chat(self, messages: list[Message], on_token: TokenCallback | None = None) -> str:
