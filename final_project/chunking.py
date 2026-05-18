@@ -56,17 +56,21 @@ def chunk_text(text: str, options: ChunkOptions) -> list[str]:
         length = options.length or 0
         if length <= 0:
             return []
-        return [text[index : index + length] for index in range(0, len(text), length)]
+        chunks: list[str] = []
+        for index in range(0, len(text), length):
+            chunks.append(text[index : index + length])
+        return chunks
 
     paragraphs = split_paragraphs(text)
     if options.paragraph_count <= 1:
         return paragraphs
 
-    chunks: list[str] = []
+    paragraph_chunks: list[str] = []
     for index in range(0, len(paragraphs), options.paragraph_count):
-        chunk = '\n\n'.join(paragraphs[index : index + options.paragraph_count])
-        chunks.append(chunk)
-    return chunks
+        chunk_parts = paragraphs[index : index + options.paragraph_count]
+        chunk = '\n\n'.join(chunk_parts)
+        paragraph_chunks.append(chunk)
+    return paragraph_chunks
 
 
 def split_paragraphs(text: str) -> list[str]:

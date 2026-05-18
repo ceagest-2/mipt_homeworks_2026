@@ -3,16 +3,19 @@ from __future__ import annotations
 from typing import Any
 
 from final_project.cli import (
-    OpenAIError,
     _build_chunk_prompt,
     _request_completion,
     _try_parse_file_chunk_command,
 )
 from final_project.message_history import Message
+from final_project.optional_openai import OpenAIError
+
+TEXT_HI = 'hi'
+RESPONSE_OK = 'ok'
 
 
 class DummyClient:
-    def __init__(self, response: str = 'ok', exc: BaseException | None = None) -> None:
+    def __init__(self, response: str = RESPONSE_OK, exc: BaseException | None = None) -> None:
         self.response = response
         self.exc = exc
 
@@ -39,24 +42,24 @@ def test_try_parse_file_chunk_command_invalid() -> None:
 
 
 def test_request_completion_success() -> None:
-    client = DummyClient(response='ok')
-    messages: list[Message] = [{'role': 'user', 'content': 'hi'}]
-    assert _request_completion(client, messages, stream=False) == 'ok'
+    client = DummyClient(response=RESPONSE_OK)
+    messages: list[Message] = [{'role': 'user', 'content': TEXT_HI}]
+    assert _request_completion(client, messages, stream=False) == RESPONSE_OK
 
 
 def test_request_completion_stream_success() -> None:
-    client = DummyClient(response='ok')
-    messages: list[Message] = [{'role': 'user', 'content': 'hi'}]
-    assert _request_completion(client, messages, stream=True) == 'ok'
+    client = DummyClient(response=RESPONSE_OK)
+    messages: list[Message] = [{'role': 'user', 'content': TEXT_HI}]
+    assert _request_completion(client, messages, stream=True) == RESPONSE_OK
 
 
 def test_request_completion_keyboard_interrupt() -> None:
     client = DummyClient(exc=KeyboardInterrupt())
-    messages: list[Message] = [{'role': 'user', 'content': 'hi'}]
+    messages: list[Message] = [{'role': 'user', 'content': TEXT_HI}]
     assert _request_completion(client, messages, stream=False) is None
 
 
 def test_request_completion_openai_error() -> None:
     client = DummyClient(exc=OpenAIError('boom'))
-    messages: list[Message] = [{'role': 'user', 'content': 'hi'}]
+    messages: list[Message] = [{'role': 'user', 'content': TEXT_HI}]
     assert _request_completion(client, messages, stream=False) is None

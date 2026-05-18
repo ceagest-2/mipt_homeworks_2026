@@ -1,14 +1,12 @@
 from __future__ import annotations
 
+import importlib
 import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-try:
-    import yaml
-except ModuleNotFoundError:  # pragma: no cover - optional dependency in CI
-    yaml = None
+yaml = None
 
 ENV_KEYS = (
     'API_KEY',
@@ -90,12 +88,13 @@ def _load_yaml(path: Path) -> dict[str, Any]:
     except OSError as exc:
         raise ConfigError(f'Cannot read config file: {path}') from exc
 
-    if yaml is None:
-        raise ConfigError('PyYAML is required to read config.yaml.')
-    assert yaml is not None
     try:
-        data = yaml.safe_load(raw_text)
-    except yaml.YAMLError as exc:
+        yaml_module = importlib.import_module('yaml')
+    except ModuleNotFoundError as exc:
+        raise ConfigError('PyYAML is required to read config.yaml.') from exc
+    try:
+        data = yaml_module.safe_load(raw_text)
+    except Exception as exc:
         raise ConfigError(f'Invalid YAML in {path}') from exc
 
     if data is None:
@@ -128,7 +127,9 @@ def _optional_str(
     if not isinstance(raw, str):
         raise ConfigError(f'{yaml_key} must be a string.')
     value = raw.strip()
-    return value if value != '' else None
+    if value:
+        return value
+    return None
 
 
 def _require_str(env_key: str, yaml_key: str, yaml_data: dict[str, Any]) -> str:

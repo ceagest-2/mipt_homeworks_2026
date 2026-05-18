@@ -35,9 +35,8 @@ def trim_history_for_new_message(
             trimmed_history.pop(0)
 
     if limit_chars is not None:
-        total = sum(len(msg['content']) for msg in trimmed_history) + len(
-            trimmed_message['content'],
-        )
+        history_total = sum(len(msg['content']) for msg in trimmed_history)
+        total = history_total + len(trimmed_message['content'])
         while trimmed_history and total > limit_chars:
             removed = trimmed_history.pop(0)
             total -= len(removed['content'])

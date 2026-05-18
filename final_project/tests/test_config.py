@@ -22,7 +22,7 @@ ENV_KEYS = (
 
 def _write_config(tmp_path: Path, content: str) -> Path:
     path = tmp_path / 'config.yaml'
-    normalized = textwrap.dedent(content).strip() + '\n'
+    normalized = f'{textwrap.dedent(content).strip()}\n'
     path.write_text(normalized, encoding='utf-8')
     return path
 
@@ -49,14 +49,27 @@ def test_load_config_from_yaml(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     )
     monkeypatch.chdir(tmp_path)
     config = load_config()
-    assert config.api_key == 'key-1'
-    assert config.api_host == 'http://localhost:11434/v1/'
-    assert config.model == 'model-x'
-    assert config.temperature == 0.3
-    assert config.limit_message == 5
-    assert config.limit_chars == 50
-    assert config.system_prompt == 'Hello'
-    assert config.stream is True
+    actual = {
+        'api_key': config.api_key,
+        'api_host': config.api_host,
+        'model': config.model,
+        'temperature': config.temperature,
+        'limit_message': config.limit_message,
+        'limit_chars': config.limit_chars,
+        'system_prompt': config.system_prompt,
+        'stream': config.stream,
+    }
+    expected = {
+        'api_key': 'key-1',
+        'api_host': 'http://localhost:11434/v1/',
+        'model': 'model-x',
+        'temperature': pytest.approx(0.3),
+        'limit_message': 5,
+        'limit_chars': 50,
+        'system_prompt': 'Hello',
+        'stream': True,
+    }
+    assert actual == expected
 
 
 def test_env_overrides_yaml(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

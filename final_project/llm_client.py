@@ -1,27 +1,15 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Callable, cast
+from typing import Callable, cast
 
-try:
-    from openai import OpenAI as OpenAIRuntime
-except ModuleNotFoundError:
-    OpenAIRuntime = None
-
-if TYPE_CHECKING:
-    from openai import OpenAI as OpenAIClient
-else:
-    OpenAIClient = object
-
-from typing import Any
-
-try:
-    from openai.types.chat import ChatCompletionMessageParam
-except ModuleNotFoundError:
-    ChatCompletionMessageParam = Any
-
-from .config import AppConfig
-from .message_history import Message
+from final_project.config import AppConfig
+from final_project.message_history import Message
+from final_project.optional_openai import (
+    ChatCompletionMessageParam,
+    OpenAIClient,
+    OpenAIRuntime,
+)
 
 TokenCallback = Callable[[str], None]
 
@@ -52,7 +40,7 @@ class LLMClient:
             parts: list[str] = []
             for event in stream:
                 delta = event.choices[0].delta
-                content = delta.content if delta is not None else None
+                content = delta.content if delta else None
                 if content:
                     parts.append(content)
                     if on_token is not None:
