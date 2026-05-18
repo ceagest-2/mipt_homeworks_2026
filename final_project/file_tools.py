@@ -26,7 +26,9 @@ def inject_file_contents(text: str, max_file_bytes: int = MAX_FILE_BYTES) -> tup
         if error is not None:
             errors.append(error)
             return ''
-        return f'\n{content}' if content is not None else ''
+        if content is None:
+            return ''
+        return f'\n{content}'
 
     new_text = FILE_REF_PATTERN.sub(replace, text)
     return new_text, errors
@@ -37,21 +39,27 @@ def _load_file_content(
     max_file_bytes: int,
 ) -> tuple[str | None, str | None]:
     raw_path = match.group(1).strip()
+    content: str | None = None
+    error: str | None = None
     if raw_path == '':
-        return None, 'Empty file reference.'
-    path = resolve_file_path(raw_path)
-    if not path.exists():
-        return None, f'File not found: {raw_path}'
-    if not path.is_file():
-        return None, f'Not a file: {raw_path}'
-    try:
-        size = path.stat().st_size
-    except OSError:
-        return None, f'Cannot stat file: {raw_path}'
-    if size > max_file_bytes:
-        return None, f'File too large ({size} bytes): {raw_path}'
-    try:
-        content = read_text_file(path)
-    except OSError:
-        return None, f'Cannot read file: {raw_path}'
-    return content, None
+        error = 'Empty file reference.'
+    else:
+        path = resolve_file_path(raw_path)
+        if not path.exists():
+            error = f'File not found: {raw_path}'
+        elif not path.is_file():
+            error = f'Not a file: {raw_path}'
+        else:
+            try:
+                size = path.stat().st_size
+            except OSError:
+                error = f'Cannot stat file: {raw_path}'
+            else:
+                if size > max_file_bytes:
+                    error = f'File too large ({size} bytes): {raw_path}'
+                else:
+                    try:
+                        content = read_text_file(path)
+                    except OSError:
+                        error = f'Cannot read file: {raw_path}'
+    return content, error

@@ -13,6 +13,7 @@ ROLE_KEY: Final[Literal['role']] = 'role'
 CONTENT_KEY: Final[Literal['content']] = 'content'
 ROLE_USER: Final[Literal['user']] = 'user'
 ROLE_ASSISTANT: Final[Literal['assistant']] = 'assistant'
+TEXT_ABC = 'abc'
 
 
 def test_build_messages_with_system_prompt() -> None:
@@ -42,7 +43,7 @@ def test_trim_history_message_limit() -> None:
 def test_trim_history_char_limit() -> None:
     history: list[Message] = [
         {ROLE_KEY: ROLE_USER, CONTENT_KEY: '1234567'},
-        {ROLE_KEY: ROLE_ASSISTANT, CONTENT_KEY: 'abc'},
+        {ROLE_KEY: ROLE_ASSISTANT, CONTENT_KEY: TEXT_ABC},
     ]
     new_message: Message = {ROLE_KEY: ROLE_USER, CONTENT_KEY: 'zz'}
     trimmed_history, _ = trim_history_for_new_message(
@@ -51,7 +52,7 @@ def test_trim_history_char_limit() -> None:
         limit_message=None,
         limit_chars=10,
     )
-    assert trimmed_history == [{ROLE_KEY: ROLE_ASSISTANT, CONTENT_KEY: 'abc'}]
+    assert trimmed_history == [{ROLE_KEY: ROLE_ASSISTANT, CONTENT_KEY: TEXT_ABC}]
 
 
 def test_truncate_content_left() -> None:

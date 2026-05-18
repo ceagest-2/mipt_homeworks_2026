@@ -15,3 +15,10 @@ per-file-ignores =
     part3_types_conditions_loops_functions/hw3.py: WPS407
     part3_types_conditions_loops_functions/tests/test_cost_handler.py: WPS218, WPS221
     */tests/*: S101, WPS204, N999
+    final_project/cli.py: C901, WPS210, WPS221, WPS226, WPS229, WPS231, WPS342
+    final_project/chunking.py: WPS231, WPS232, WPS238
+    final_project/config.py: WPS231, WPS232, WPS238
+    final_project/file_tools.py: WPS212
+    final_project/llm_client.py: WPS220, WPS231, WPS474, WPS504
+    final_project/message_history.py: WPS221, WPS226
+    final_project/tests/test_config.py: E402

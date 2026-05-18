@@ -1,4 +1,6 @@
-from __future__ import annotations  # noqa: WPS232
+"""Configuration loading and validation."""  # noqa: WPS232
+
+from __future__ import annotations
 
 import importlib
 import os

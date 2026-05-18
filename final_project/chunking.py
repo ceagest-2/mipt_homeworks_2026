@@ -1,4 +1,7 @@
-from __future__ import annotations  # noqa: WPS232
+# flake8: noqa: WPS232
+"""Chunking utilities."""
+
+from __future__ import annotations
 
 import re
 import shlex
