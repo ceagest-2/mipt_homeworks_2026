@@ -39,27 +39,49 @@ def _load_file_content(
     max_file_bytes: int,
 ) -> tuple[str | None, str | None]:
     raw_path = match.group(1).strip()
-    content: str | None = None
-    error: str | None = None
     if raw_path == '':
-        error = 'Empty file reference.'
-    else:
-        path = resolve_file_path(raw_path)
-        if not path.exists():
-            error = f'File not found: {raw_path}'
-        elif not path.is_file():
-            error = f'Not a file: {raw_path}'
-        else:
-            try:
-                size = path.stat().st_size
-            except OSError:
-                error = f'Cannot stat file: {raw_path}'
-            else:
-                if size > max_file_bytes:
-                    error = f'File too large ({size} bytes): {raw_path}'
-                else:
-                    try:
-                        content = read_text_file(path)
-                    except OSError:
-                        error = f'Cannot read file: {raw_path}'
-    return content, error
+        return None, 'Empty file reference.'
+
+    path = resolve_file_path(raw_path)
+    exists, exists_error = _validate_path(path, raw_path)
+    if not exists:
+        return None, exists_error
+
+    size_ok, size_error = _validate_size(path, raw_path, max_file_bytes)
+    if not size_ok:
+        return None, size_error
+
+    content, read_error = _read_file_safe(path, raw_path)
+    if read_error is not None:
+        return None, read_error
+    return content, None
+
+
+def _validate_path(path: Path, raw_path: str) -> tuple[bool, str | None]:
+    if not path.exists():
+        return False, f'File not found: {raw_path}'
+    if not path.is_file():
+        return False, f'Not a file: {raw_path}'
+    return True, None
+
+
+def _validate_size(
+    path: Path,
+    raw_path: str,
+    max_file_bytes: int,
+) -> tuple[bool, str | None]:
+    try:
+        size = path.stat().st_size
+    except OSError:
+        return False, f'Cannot stat file: {raw_path}'
+    if size > max_file_bytes:
+        return False, f'File too large ({size} bytes): {raw_path}'
+    return True, None
+
+
+def _read_file_safe(path: Path, raw_path: str) -> tuple[str | None, str | None]:
+    try:
+        content = read_text_file(path)
+    except OSError:
+        return None, f'Cannot read file: {raw_path}'
+    return content, None
