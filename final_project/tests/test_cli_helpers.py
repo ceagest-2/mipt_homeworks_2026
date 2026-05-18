@@ -1,0 +1,62 @@
+from __future__ import annotations
+
+from typing import Any
+
+from final_project.cli import (
+    _build_chunk_prompt,
+    _request_completion,
+    _try_parse_file_chunk_command,
+)
+from final_project.message_history import Message
+from openai import OpenAIError
+
+
+class DummyClient:
+    def __init__(self, response: str = 'ok', exc: BaseException | None = None) -> None:
+        self.response = response
+        self.exc = exc
+
+    def chat(self, messages: list[Message], on_token: Any = None) -> str:
+        if self.exc is not None:
+            raise self.exc
+        return self.response
+
+
+def test_build_chunk_prompt() -> None:
+    assert _build_chunk_prompt('', 'chunk') == 'chunk'
+    assert _build_chunk_prompt(' prompt ', 'chunk') == 'prompt\n\nchunk'
+
+
+def test_try_parse_file_chunk_command_valid() -> None:
+    options = _try_parse_file_chunk_command('/filechunk paragraph=2')
+    assert options is not None
+    assert options.paragraph_count == 2
+
+
+def test_try_parse_file_chunk_command_invalid() -> None:
+    options = _try_parse_file_chunk_command('/filechunk foo=1')
+    assert options is None
+
+
+def test_request_completion_success() -> None:
+    client = DummyClient(response='ok')
+    messages: list[Message] = [{'role': 'user', 'content': 'hi'}]
+    assert _request_completion(client, messages, stream=False) == 'ok'
+
+
+def test_request_completion_stream_success() -> None:
+    client = DummyClient(response='ok')
+    messages: list[Message] = [{'role': 'user', 'content': 'hi'}]
+    assert _request_completion(client, messages, stream=True) == 'ok'
+
+
+def test_request_completion_keyboard_interrupt() -> None:
+    client = DummyClient(exc=KeyboardInterrupt())
+    messages: list[Message] = [{'role': 'user', 'content': 'hi'}]
+    assert _request_completion(client, messages, stream=False) is None
+
+
+def test_request_completion_openai_error() -> None:
+    client = DummyClient(exc=OpenAIError('boom'))
+    messages: list[Message] = [{'role': 'user', 'content': 'hi'}]
+    assert _request_completion(client, messages, stream=False) is None

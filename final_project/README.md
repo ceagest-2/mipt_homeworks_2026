@@ -1,12 +1,72 @@
-# Итоговый проект "GigaVibeMiptCode"
+# Итоговый проект: GigaVibeMiptCode
 
-Актуальный текст задания доступен [здесь](https://docs.google.com/document/d/1hjEwsQd8m6-esJA37ZkGNIwK9Rn2edBC0MozFxpqxRg/edit?usp=sharing).
+Консольный чат для OpenAI-совместимых LLM с ограничением контекста, вложениями файлов и
+обработкой файла по чанкам.
 
-**Дедлайн загрузки решений: 23:59 22 мая.**
+## Быстрый старт
 
-В рамках проекта вам предстоит создать собственного ИИ-ассистента с консольным интерфейсом, который будет обрабатывать пользовательский ввод, отправлять запросы к LLM и выводить пользователю ответы в разных режимах.
+1) Установите зависимости:
 
-Решения необходимо подгрузить в форки данного репозитория.
+```
+pip install -r final_project/requirements.txt
+```
 
-Требования к линтерам смягчены: используйте ruff check с конфигурацией из нового ruff.toml
-Проверку типов выполняем через простой запуск mypy.
+2) Создайте config.yaml в рабочей директории (можно в корне репозитория):
+
+```yaml
+api_key: your_api_key_here
+api_host: http://localhost:11434/v1/
+model: gemma3:270m
+temperature: 0.7
+limit_message: 20
+limit_chars: 2000
+system_prompt: You are a helpful assistant.
+stream: false
+```
+
+3) Запуск:
+
+```
+python -m final_project
+# or
+python final_project/main.py
+```
+
+## Переменные окружения
+
+Переменные окружения перекрывают YAML (system_prompt читается только из YAML).
+
+- API_KEY
+- API_HOST
+- LIMIT_MESSAGE
+- LIMIT_CHARS
+- TEMPERATURE
+- MODEL
+- STREAM
+
+## Команды
+
+- \q — выход
+- /reset — очистить историю и экран
+- /filechunk или /file_chunk — обработка файла по чанкам
+	- /filechunk paragraph=3
+	- /filechunk len=150
+	- /filechunk paragraph=3 -y
+
+## Вложения файлов
+
+Используйте @::path:: в сообщении. Размер каждого файла — не более 5 МБ. Содержимое
+добавляется к тексту сообщения.
+
+## Примечания
+
+- config.yaml игнорируется git.
+- Укажите limit_message, limit_chars или оба параметра для обрезки контекста.
+
+## Тесты и покрытие
+
+```
+py -m pytest final_project/tests --cov=final_project --cov-report html:final_project/htmlcov
+```
+
+Отчёт с покрытием: final_project/htmlcov/index.html

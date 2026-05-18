@@ -51,6 +51,10 @@ coverage.xml
 .pytest_cache/
 cover/
 
+# Allow final_project coverage report
+!final_project/htmlcov/
+!final_project/htmlcov/**
+
 # Translations
 *.mo
 *.pot
@@ -143,6 +147,7 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+config.yaml
 
 # Spyder project settings
 .spyderproject
