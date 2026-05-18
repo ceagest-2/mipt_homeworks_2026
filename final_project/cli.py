@@ -2,7 +2,13 @@ from __future__ import annotations
 
 from typing import Callable, Protocol
 
-from openai import OpenAIError
+try:
+    from openai import OpenAIError
+except ModuleNotFoundError:
+
+    class OpenAIError(Exception):
+        pass
+
 
 from .chunking import ChunkOptions, chunk_text, parse_file_chunk_command
 from .config import AppConfig, ConfigError, load_config

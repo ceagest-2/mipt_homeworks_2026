@@ -4,6 +4,9 @@ import textwrap
 from pathlib import Path
 
 import pytest
+
+pytest.importorskip('yaml')
+
 from final_project.config import ConfigError, load_config
 
 ENV_KEYS = (

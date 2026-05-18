@@ -5,7 +5,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import yaml
+try:
+    import yaml
+except ModuleNotFoundError:  # pragma: no cover - optional dependency in CI
+    yaml = None
 
 ENV_KEYS = (
     'API_KEY',
@@ -87,6 +90,9 @@ def _load_yaml(path: Path) -> dict[str, Any]:
     except OSError as exc:
         raise ConfigError(f'Cannot read config file: {path}') from exc
 
+    if yaml is None:
+        raise ConfigError('PyYAML is required to read config.yaml.')
+    assert yaml is not None
     try:
         data = yaml.safe_load(raw_text)
     except yaml.YAMLError as exc:

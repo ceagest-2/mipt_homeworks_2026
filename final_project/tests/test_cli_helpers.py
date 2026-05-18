@@ -3,12 +3,12 @@ from __future__ import annotations
 from typing import Any
 
 from final_project.cli import (
+    OpenAIError,
     _build_chunk_prompt,
     _request_completion,
     _try_parse_file_chunk_command,
 )
 from final_project.message_history import Message
-from openai import OpenAIError
 
 
 class DummyClient:
