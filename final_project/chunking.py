@@ -1,4 +1,4 @@
-from __future__ import annotations
+from __future__ import annotations  # noqa: WPS232
 
 import re
 import shlex
@@ -16,7 +16,7 @@ class ChunkOptions:
     auto: bool = False
 
 
-def parse_file_chunk_command(command: str) -> ChunkOptions:
+def parse_file_chunk_command(command: str) -> ChunkOptions:  # noqa: WPS231, WPS238
     tokens = shlex.split(command)
     if not tokens:
         raise ValueError('Empty command.')

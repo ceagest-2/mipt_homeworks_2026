@@ -22,31 +22,36 @@ def inject_file_contents(text: str, max_file_bytes: int = MAX_FILE_BYTES) -> tup
     errors: list[str] = []
 
     def replace(match: re.Match[str]) -> str:
-        raw_path = match.group(1).strip()
-        if raw_path == '':
-            errors.append('Empty file reference.')
+        content, error = _load_file_content(match, max_file_bytes)
+        if error is not None:
+            errors.append(error)
             return ''
-        path = resolve_file_path(raw_path)
-        if not path.exists():
-            errors.append(f'File not found: {raw_path}')
-            return ''
-        if not path.is_file():
-            errors.append(f'Not a file: {raw_path}')
-            return ''
-        try:
-            size = path.stat().st_size
-        except OSError:
-            errors.append(f'Cannot stat file: {raw_path}')
-            return ''
-        if size > max_file_bytes:
-            errors.append(f'File too large ({size} bytes): {raw_path}')
-            return ''
-        try:
-            content = read_text_file(path)
-        except OSError:
-            errors.append(f'Cannot read file: {raw_path}')
-            return ''
-        return f'\n{content}'
+        return f'\n{content}' if content is not None else ''
 
     new_text = FILE_REF_PATTERN.sub(replace, text)
     return new_text, errors
+
+
+def _load_file_content(
+    match: re.Match[str],
+    max_file_bytes: int,
+) -> tuple[str | None, str | None]:
+    raw_path = match.group(1).strip()
+    if raw_path == '':
+        return None, 'Empty file reference.'
+    path = resolve_file_path(raw_path)
+    if not path.exists():
+        return None, f'File not found: {raw_path}'
+    if not path.is_file():
+        return None, f'Not a file: {raw_path}'
+    try:
+        size = path.stat().st_size
+    except OSError:
+        return None, f'Cannot stat file: {raw_path}'
+    if size > max_file_bytes:
+        return None, f'File too large ({size} bytes): {raw_path}'
+    try:
+        content = read_text_file(path)
+    except OSError:
+        return None, f'Cannot read file: {raw_path}'
+    return content, None

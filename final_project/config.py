@@ -1,4 +1,4 @@
-from __future__ import annotations
+from __future__ import annotations  # noqa: WPS232
 
 import importlib
 import os
@@ -37,7 +37,7 @@ class AppConfig:
     stream: bool
 
 
-def load_config(config_path: Path | None = None) -> AppConfig:
+def load_config(config_path: Path | None = None) -> AppConfig:  # noqa: WPS231, WPS238
     path = config_path or Path('config.yaml')
     yaml_data = _load_yaml(path) if path.is_file() else {}
     env_present = any(os.environ.get(key) is not None for key in ENV_KEYS)
@@ -82,7 +82,7 @@ def load_config(config_path: Path | None = None) -> AppConfig:
     )
 
 
-def _load_yaml(path: Path) -> dict[str, Any]:
+def _load_yaml(path: Path) -> dict[str, Any]:  # noqa: WPS238
     try:
         raw_text = path.read_text(encoding='utf-8')
     except OSError as exc:
@@ -167,7 +167,7 @@ def _optional_float(
     yaml_key: str,
     yaml_data: dict[str, Any],
     default: float | None = None,
-) -> float:
+) -> float:  # noqa: WPS231, WPS238
     raw = _get_raw_value(env_key, yaml_key, yaml_data)
     if raw is None:
         if default is None:

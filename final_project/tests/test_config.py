@@ -1,13 +1,14 @@
 from __future__ import annotations
 
+import importlib.util
 import textwrap
 from pathlib import Path
 
 import pytest
-
-pytest.importorskip('yaml')
-
 from final_project.config import ConfigError, load_config
+
+if importlib.util.find_spec('yaml') is None:
+    pytest.skip('PyYAML is not installed', allow_module_level=True)
 
 ENV_KEYS = (
     'API_KEY',
@@ -22,7 +23,7 @@ ENV_KEYS = (
 
 def _write_config(tmp_path: Path, content: str) -> Path:
     path = tmp_path / 'config.yaml'
-    normalized = f'{textwrap.dedent(content).strip()}\n'
+    normalized = '{}\n'.format(textwrap.dedent(content).strip())
     path.write_text(normalized, encoding='utf-8')
     return path
 

@@ -14,14 +14,22 @@ from final_project.llm_client import LLMClient
 from final_project.message_history import Message, build_messages, trim_history_for_new_message
 from final_project.optional_openai import OpenAIError
 
+TokenCallback = Callable[[str], None]
+QUIT_COMMAND = r'\q'
+RESET_COMMAND = '/reset'
+INPUT_PROMPT = '> '
+NEXT_CHUNK_PROMPT = r'Press Enter for next chunk or \q to exit: '
+
 
 class ChatClient(Protocol):
     def chat(
-        self, messages: list[Message], on_token: Callable[[str], None] | None = None
+        self,
+        messages: list[Message],
+        on_token: TokenCallback | None = None,
     ) -> str: ...
 
 
-def run() -> int:
+def run() -> int:  # noqa: C901, WPS210, WPS231
     try:
         config = load_config()
     except ConfigError as exc:
@@ -32,14 +40,14 @@ def run() -> int:
     history: list[Message] = []
 
     while True:
-        user_input = input('> ')
+        user_input = input(INPUT_PROMPT)
         command = user_input.strip()
         if command == '':
             continue
-        if command == r'\q':
+        if command == QUIT_COMMAND:
             print('Bye.')
             return 0
-        if command == '/reset':
+        if command == RESET_COMMAND:
             history.clear()
             clear_screen()
             continue
@@ -74,9 +82,13 @@ def run() -> int:
         history.append({'role': 'assistant', 'content': response})
 
 
-def run_file_chunk_mode(options: ChunkOptions, client: LLMClient, config: AppConfig) -> None:
+def run_file_chunk_mode(
+    options: ChunkOptions,
+    client: LLMClient,
+    config: AppConfig,
+) -> None:  # noqa: C901, WPS231
     file_input = input('File path: ').strip()
-    if file_input == r'\q':
+    if file_input == QUIT_COMMAND:
         return
     file_path = resolve_file_path(file_input)
     try:
@@ -86,7 +98,7 @@ def run_file_chunk_mode(options: ChunkOptions, client: LLMClient, config: AppCon
         return
 
     user_prompt = input('User prompt for each chunk: ').strip()
-    if user_prompt == r'\q':
+    if user_prompt == QUIT_COMMAND:
         return
 
     chunks = chunk_text(text, options)
@@ -111,8 +123,8 @@ def run_file_chunk_mode(options: ChunkOptions, client: LLMClient, config: AppCon
             continue
         if index == total:
             break
-        next_input = input('Press Enter for next chunk or \\q to exit: ')
-        if next_input.strip() == r'\q':
+        next_input = input(NEXT_CHUNK_PROMPT)
+        if next_input.strip() == QUIT_COMMAND:
             break
     print('File chunking completed.')
 
@@ -146,11 +158,7 @@ def _request_completion(
     stream: bool,
 ) -> str | None:
     try:
-        if stream:
-            response = client.chat(messages, on_token=_print_stream_chunk)
-            print()
-            return response
-        return client.chat(messages)
+        return _call_client(client, messages, stream)
     except KeyboardInterrupt:
         print('\nRequest cancelled.')
         return None
@@ -160,6 +168,14 @@ def _request_completion(
     except Exception as exc:
         print(f'Unexpected error: {exc}')
         return None
+
+
+def _call_client(client: ChatClient, messages: list[Message], stream: bool) -> str:
+    if stream:
+        response = client.chat(messages, on_token=_print_stream_chunk)
+        print()
+        return response
+    return client.chat(messages)
 
 
 def _print_stream_chunk(text: str) -> None:

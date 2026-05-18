@@ -1,8 +1,11 @@
 from __future__ import annotations
 
-from typing import Iterable, Literal, TypedDict
+from typing import Final, Iterable, Literal, TypedDict
 
 Role = Literal['user', 'assistant', 'system']
+ROLE_KEY: Final[Literal['role']] = 'role'
+CONTENT_KEY: Final[Literal['content']] = 'content'
+SYSTEM_ROLE: Final[Role] = 'system'
 
 
 class Message(TypedDict):
@@ -13,7 +16,7 @@ class Message(TypedDict):
 def build_messages(system_prompt: str | None, history: Iterable[Message]) -> list[Message]:
     messages: list[Message] = []
     if system_prompt:
-        messages.append({'role': 'system', 'content': system_prompt})
+        messages.append({ROLE_KEY: SYSTEM_ROLE, CONTENT_KEY: system_prompt})
     messages.extend(history)
     return messages
 
@@ -25,8 +28,8 @@ def trim_history_for_new_message(
     limit_chars: int | None,
 ) -> tuple[list[Message], Message]:
     trimmed_message: Message = {
-        'role': new_message['role'],
-        'content': _truncate_content(new_message['content'], limit_chars),
+        ROLE_KEY: new_message[ROLE_KEY],
+        CONTENT_KEY: _truncate_content(new_message[CONTENT_KEY], limit_chars),
     }
     trimmed_history = list(history)
 
@@ -35,11 +38,11 @@ def trim_history_for_new_message(
             trimmed_history.pop(0)
 
     if limit_chars is not None:
-        history_total = sum(len(msg['content']) for msg in trimmed_history)
-        total = history_total + len(trimmed_message['content'])
+        history_total = sum(len(msg[CONTENT_KEY]) for msg in trimmed_history)
+        total = history_total + len(trimmed_message[CONTENT_KEY])
         while trimmed_history and total > limit_chars:
             removed = trimmed_history.pop(0)
-            total -= len(removed['content'])
+            total -= len(removed[CONTENT_KEY])
 
     return trimmed_history, trimmed_message
 

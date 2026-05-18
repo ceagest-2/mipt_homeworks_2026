@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Final, Literal
 
 from final_project.cli import (
     _build_chunk_prompt,
@@ -10,6 +10,9 @@ from final_project.cli import (
 from final_project.message_history import Message
 from final_project.optional_openai import OpenAIError
 
+ROLE_KEY: Final[Literal['role']] = 'role'
+CONTENT_KEY: Final[Literal['content']] = 'content'
+ROLE_USER: Final[Literal['user']] = 'user'
 TEXT_HI = 'hi'
 RESPONSE_OK = 'ok'
 
@@ -43,23 +46,23 @@ def test_try_parse_file_chunk_command_invalid() -> None:
 
 def test_request_completion_success() -> None:
     client = DummyClient(response=RESPONSE_OK)
-    messages: list[Message] = [{'role': 'user', 'content': TEXT_HI}]
+    messages: list[Message] = [{ROLE_KEY: ROLE_USER, CONTENT_KEY: TEXT_HI}]
     assert _request_completion(client, messages, stream=False) == RESPONSE_OK
 
 
 def test_request_completion_stream_success() -> None:
     client = DummyClient(response=RESPONSE_OK)
-    messages: list[Message] = [{'role': 'user', 'content': TEXT_HI}]
+    messages: list[Message] = [{ROLE_KEY: ROLE_USER, CONTENT_KEY: TEXT_HI}]
     assert _request_completion(client, messages, stream=True) == RESPONSE_OK
 
 
 def test_request_completion_keyboard_interrupt() -> None:
     client = DummyClient(exc=KeyboardInterrupt())
-    messages: list[Message] = [{'role': 'user', 'content': TEXT_HI}]
+    messages: list[Message] = [{ROLE_KEY: ROLE_USER, CONTENT_KEY: TEXT_HI}]
     assert _request_completion(client, messages, stream=False) is None
 
 
 def test_request_completion_openai_error() -> None:
     client = DummyClient(exc=OpenAIError('boom'))
-    messages: list[Message] = [{'role': 'user', 'content': TEXT_HI}]
+    messages: list[Message] = [{ROLE_KEY: ROLE_USER, CONTENT_KEY: TEXT_HI}]
     assert _request_completion(client, messages, stream=False) is None

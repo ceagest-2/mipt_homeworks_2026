@@ -8,19 +8,21 @@ OpenAIError: type[Exception] = Exception
 ChatCompletionMessageParam: Any = Any
 OpenAIClient = Any
 
-try:
-    openai_module = importlib.import_module('openai')
+
+def _optional_import(module_name: str) -> Any | None:
+    try:
+        return importlib.import_module(module_name)
+    except ModuleNotFoundError:
+        return None
+
+
+openai_module = _optional_import('openai')
+if openai_module is not None:
     OpenAIRuntime = getattr(openai_module, 'OpenAI', None)
     OpenAIError = getattr(openai_module, 'OpenAIError', Exception)
-    chat_types: Any | None
-    try:
-        chat_types = importlib.import_module('openai.types.chat')
-    except ModuleNotFoundError:
-        chat_types = None
+    chat_types = _optional_import('openai.types.chat')
     if chat_types is not None:
         ChatCompletionMessageParam = getattr(chat_types, 'ChatCompletionMessageParam', Any)
-except ModuleNotFoundError:
-    OpenAIRuntime = None
 
 __all__ = [
     'OpenAIRuntime',
