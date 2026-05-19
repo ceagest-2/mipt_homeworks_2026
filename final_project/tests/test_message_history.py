@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Final, Literal
 
-from final_project.message_history import (
+from final_project.core.message_history import (
     Message,
     _truncate_content,
     build_messages,

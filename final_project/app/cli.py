@@ -2,17 +2,17 @@ from __future__ import annotations
 
 from typing import Callable, Protocol
 
-from final_project.chunking import ChunkOptions, chunk_text, parse_file_chunk_command
-from final_project.config import AppConfig, ConfigError, load_config
-from final_project.file_tools import (
+from final_project.core.config import AppConfig, ConfigError, load_config
+from final_project.core.message_history import Message, build_messages, trim_history_for_new_message
+from final_project.llm.llm_client import LLMClient
+from final_project.llm.optional_openai import OpenAIError
+from final_project.tools.chunking import ChunkOptions, chunk_text, parse_file_chunk_command
+from final_project.tools.file_tools import (
     MAX_FILE_BYTES,
     inject_file_contents,
     read_text_file,
     resolve_file_path,
 )
-from final_project.llm_client import LLMClient
-from final_project.message_history import Message, build_messages, trim_history_for_new_message
-from final_project.optional_openai import OpenAIError
 
 TokenCallback = Callable[[str], None]
 QUIT_COMMAND = r'\q'

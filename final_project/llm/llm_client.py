@@ -3,9 +3,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Callable, cast
 
-from final_project.config import AppConfig
-from final_project.message_history import Message
-from final_project.optional_openai import (
+from final_project.core.config import AppConfig
+from final_project.core.message_history import Message
+from final_project.llm.optional_openai import (
     ChatCompletionMessageParam,
     OpenAIClient,
     OpenAIRuntime,

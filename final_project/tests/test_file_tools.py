@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from final_project.file_tools import inject_file_contents, resolve_file_path
+from final_project.tools.file_tools import inject_file_contents, resolve_file_path
 
 
 def test_resolve_file_path_relative(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

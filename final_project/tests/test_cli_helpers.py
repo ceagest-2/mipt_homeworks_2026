@@ -2,13 +2,13 @@ from __future__ import annotations
 
 from typing import Any, Final, Literal
 
-from final_project.cli import (
+from final_project.app.cli import (
     _build_chunk_prompt,
     _request_completion,
     _try_parse_file_chunk_command,
 )
-from final_project.message_history import Message
-from final_project.optional_openai import OpenAIError
+from final_project.core.message_history import Message
+from final_project.llm.optional_openai import OpenAIError
 
 ROLE_KEY: Final[Literal['role']] = 'role'
 CONTENT_KEY: Final[Literal['content']] = 'content'

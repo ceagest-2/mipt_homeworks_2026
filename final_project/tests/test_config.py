@@ -5,7 +5,7 @@ import textwrap
 from pathlib import Path
 
 import pytest
-from final_project.config import ConfigError, load_config
+from final_project.core.config import ConfigError, load_config
 
 if importlib.util.find_spec('yaml') is None:
     pytest.skip('PyYAML is not installed', allow_module_level=True)

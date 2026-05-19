@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import pytest
-from final_project.chunking import (
+from final_project.tools.chunking import (
     ChunkOptions,
     chunk_text,
     parse_file_chunk_command,

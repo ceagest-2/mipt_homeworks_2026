@@ -24,6 +24,21 @@ system_prompt: You are a helpful assistant.
 stream: false
 ```
 
+Если в `api_host` указан локальный Ollama (как в примере выше), модель нужно предварительно скачать:
+
+```
+ollama pull gemma3:270m
+
+# проверить, что модель появилась
+ollama list
+```
+
+Если Ollama-сервис ещё не запущен, запустите его (или просто откройте приложение Ollama):
+
+```
+ollama serve
+```
+
 3) Запуск:
 
 ```

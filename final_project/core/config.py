@@ -8,8 +8,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-yaml = None
-
 ENV_KEYS = (
     'API_KEY',
     'API_HOST',
